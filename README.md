@@ -1,4 +1,4 @@
-# Whisper Transcribe
+# Whisper Transcription
 
 Simple utilities to transcribe audio/video files in a directory to SRT subtitle files using OpenAI Whisper.
 
