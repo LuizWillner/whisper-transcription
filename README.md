@@ -15,11 +15,10 @@ Quick links to workspace files:
 ## Getting started
 
 1. Make sure the [`ffmpeg`](https://ffmpeg.org/) command-line tool is installed on the system, which is avaiable from most package managers
-
-```bash
-# on Ubuntu or Debian
-sudo apt update && sudo apt install ffmpeg
-```
+   ```bash
+   # on Ubuntu or Debian
+   sudo apt update && sudo apt install ffmpeg
+   ```
 
 2. Shell script
 
