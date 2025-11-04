@@ -39,7 +39,7 @@ def process_file(file_path, model_size, language):
 
 def main():
     path = input("Enter the path to the file or directory:\n>> ")
-    model_size = input("Enter the model size (tiny, base, small, medium, large, turbo):\n>> ")
+    model_size = input("Enter the model size\n(tiny, tiny.en, base, base.en, small, small.en, medium, medium.en, large, turbo):\n>> ")
     language = input("Enter the language (default is English):\n>> ") or "English"
     
     # Common audio/video file extensions
