@@ -80,7 +80,7 @@ processed=0
 failed=0
 
 # Supported audio/video file extensions
-EXTENSIONS=("mp3" "mp4" "wav" "m4a" "flac" "ogg" "webm" "avi" "mov" "mkv" "aac")
+EXTENSIONS=("mp3" "mp4" "wav" "m4a" "flac" "ogg" "webm" "avi" "mov" "mkv" "aac" "wma")
 
 # Process each file in the directory
 for ext in "${EXTENSIONS[@]}"; do
