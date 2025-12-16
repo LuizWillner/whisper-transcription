@@ -26,3 +26,18 @@
         # Terminal opened in /whisper-shell
         ./transcribe.sh /path/to/files small.en English --quiet
         ```
+    - Use `-f <file_format>` or `--format <file_format>` to specify the format of the output file. When ommited, the default is .srt
+        ```bash
+        # Terminal opened in /whisper-shell
+
+        # For .srt files
+        ./transcribe.sh /path/to/files small.en English -f srt
+
+        # For .txt files
+        ./transcribe.sh /path/to/files small.en English -f txt
+
+        # For both .txt and .srt output files
+        ./transcribe.sh /path/to/files small.en English -f both
+
+        ```
+

@@ -14,8 +14,8 @@ def transcribe_audio(file_path, model_size="base", language="English"):
     return result
 
 
-def process_file(file_path, model_size, language):
-    """Process a single audio file and generate SRT"""
+def process_file(file_path, model_size, language, output_format="srt"):
+    """Process a single audio file and generate output in specified format(s)"""
     print(f"Processing: {file_path}")
     
     try:
@@ -25,12 +25,20 @@ def process_file(file_path, model_size, language):
         file_path_obj = Path(file_path)
         output_dir = file_path_obj.parent
         
-        # Use Whisper's built-in SRT writer
-        srt_writer = get_writer("srt", str(output_dir))
-        srt_writer(result, file_path_obj.stem)
+        # Determine which formats to generate
+        formats = []
+        if output_format == "both":
+            formats = ["srt", "txt"]
+        else:
+            formats = [output_format]
         
-        srt_path = output_dir / f"{file_path_obj.stem}.srt"
-        print(f"✓ Transcription saved to: {srt_path}")
+        # Generate output files for each format
+        for fmt in formats:
+            writer = get_writer(fmt, str(output_dir))
+            writer(result, file_path_obj.stem)
+            output_path = output_dir / f"{file_path_obj.stem}.{fmt}"
+            print(f"✓ Transcription saved to: {output_path}")
+        
         return True
     except Exception as e:
         print(f"✗ Error processing {file_path}: {str(e)}")
@@ -41,6 +49,13 @@ def main():
     path = input("Enter the path to the file or directory:\n>> ")
     model_size = input("Enter the model size\n(tiny, tiny.en, base, base.en, small, small.en, medium, medium.en, large, turbo):\n>> ")
     language = input("Enter the language (default is English):\n>> ") or "English"
+    output_format = input("Enter output format (srt, txt, both) [default: srt]:\n>> ").lower() or "srt"
+    
+    # Validate output format
+    valid_formats = ["srt", "txt", "both"]
+    if output_format not in valid_formats:
+        print(f"Invalid format. Please choose from: {', '.join(valid_formats)}")
+        return
     
     # Common audio/video file extensions
     audio_extensions = {'.mp3', '.wav', '.m4a', '.flac', '.ogg', '.aac', '.wma', 
@@ -50,7 +65,7 @@ def main():
     
     if path_obj.is_file():
         # Process single file
-        process_file(path, model_size, language)
+        process_file(path, model_size, language, output_format)
     elif path_obj.is_dir():
         # Process all audio files in directory
         audio_files = [f for f in path_obj.iterdir() 
@@ -61,10 +76,11 @@ def main():
             return
         
         print(f"\nFound {len(audio_files)} audio file(s)")
+        print(f"Output format: {output_format}")
         
         success_count = 0
         for audio_file in audio_files:
-            if process_file(str(audio_file), model_size, language):
+            if process_file(str(audio_file), model_size, language, output_format):
                 success_count += 1
         
         print(f"\n=== Summary ===")

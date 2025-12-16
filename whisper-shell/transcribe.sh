@@ -1,11 +1,11 @@
 #!/bin/bash
 
 # Whisper Transcription Script
-# Transcribes all audio/video files in a directory to .srt files
+# Transcribes all audio/video files in a directory to specified format(s)
 
 # Function to display usage information
 usage() {
-    echo "Usage: $0 <directory> <model> [language] [-q|--quiet]"
+    echo "Usage: $0 <directory> <model> [language] [options]"
     echo ""
     echo "Arguments:"
     echo "  directory  - Path to directory containing audio/video files"
@@ -13,11 +13,12 @@ usage() {
     echo "  language   - Language for transcription (optional, default: English)"
     echo ""
     echo "Options:"
-    echo "  -q, --quiet  - Suppress whisper output, show only script progress"
+    echo "  -f, --format <format>  - Output format: srt, txt, both (default: srt)"
+    echo "  -q, --quiet            - Suppress whisper output, show only script progress"
     echo ""
     echo "Example:"
-    echo "  $0 /path/to/videos small.en English"
-    echo "  $0 /path/to/videos small.en English --quiet"
+    echo "  $0 /path/to/videos small.en English -f txt"
+    echo "  $0 /path/to/videos small.en English --format both --quiet"
     exit 1
 }
 
@@ -32,6 +33,7 @@ DIRECTORY="$1"
 MODEL="$2"
 LANGUAGE="English"
 QUIET=false
+FORMAT="srt"
 
 # Parse optional arguments
 shift 2
@@ -40,6 +42,10 @@ while [ $# -gt 0 ]; do
         -q|--quiet)
             QUIET=true
             shift
+            ;;
+        -f|--format)
+            FORMAT="$2"
+            shift 2
             ;;
         *)
             LANGUAGE="$1"
@@ -62,6 +68,27 @@ if [[ ! " ${VALID_MODELS[@]} " =~ " ${MODEL} " ]]; then
     exit 1
 fi
 
+# Validate format
+VALID_FORMATS=("srt" "txt" "both")
+if [[ ! " ${VALID_FORMATS[@]} " =~ " ${FORMAT} " ]]; then
+    echo "Error: Invalid format '$FORMAT'"
+    echo "Valid formats: ${VALID_FORMATS[*]}"
+    exit 1
+fi
+
+# Set whisper output format based on user choice
+case "$FORMAT" in
+    srt)
+        WHISPER_FORMAT="srt"
+        ;;
+    txt)
+        WHISPER_FORMAT="txt"
+        ;;
+    both)
+        WHISPER_FORMAT="srt,txt"
+        ;;
+esac
+
 # Check if whisper is installed
 if ! command -v whisper &> /dev/null; then
     echo "Error: whisper command not found. Please install OpenAI Whisper."
@@ -72,6 +99,7 @@ echo "Starting transcription process..."
 echo "Directory: $DIRECTORY"
 echo "Model: $MODEL"
 echo "Language: $LANGUAGE"
+echo "Output format: $FORMAT"
 echo "Quiet mode: $QUIET"
 echo "----------------------------------------"
 
@@ -98,9 +126,9 @@ for ext in "${EXTENSIONS[@]}"; do
                 --model "$MODEL" \
                 --language "$LANGUAGE" \
                 --output_dir "$DIRECTORY" \
-                -f 'srt' > /dev/null 2>&1; then
+                --output_format "$WHISPER_FORMAT" > /dev/null 2>&1; then
                 ((processed++))
-                echo "✓ Successfully transcribed: $filename"
+                echo "✓ Successfully transcribed: $filename (format: $FORMAT)"
             else
                 ((failed++))
                 echo "✗ Failed to transcribe: $filename"
@@ -111,9 +139,9 @@ for ext in "${EXTENSIONS[@]}"; do
                 --model "$MODEL" \
                 --language "$LANGUAGE" \
                 --output_dir "$DIRECTORY" \
-                -f 'srt'; then
+                --output_format "$WHISPER_FORMAT"; then
                 ((processed++))
-                echo "✓ Successfully transcribed: $filename"
+                echo "✓ Successfully transcribed: $filename (format: $FORMAT)"
             else
                 ((failed++))
                 echo "✗ Failed to transcribe: $filename"
